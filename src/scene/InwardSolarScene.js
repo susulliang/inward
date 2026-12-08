@@ -1,0 +1,465 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import {
+  createMilkyMoonTexture,
+  createSoftGlowTexture,
+  createPlanetSurfaceTexture
+} from './proceduralTextures.js';
+
+/**
+ * InwardSolarScene
+ * Renders the Photo 1 milky-off-white & light-sky-blue Space Age aesthetic
+ * combined with Photo 2's tilted concentric orbital mechanics.
+ */
+export class InwardSolarScene {
+  constructor(canvas, bodies, callbacks = {}) {
+    this.canvas = canvas;
+    this.bodies = bodies;
+    this.onSelectBody = callbacks.onSelectBody || (() => {});
+    this.onHoverBody = callbacks.onHoverBody || (() => {});
+    this.onFrameProject = callbacks.onFrameProject || (() => {});
+
+    this.isOrbitPaused = false;
+    this.selectedId = null;
+    this.hoveredId = null;
+    this.clock = new THREE.Clock();
+    this.elapsedOrbitTime = 0;
+
+    this.bodyEntries = [];
+    this.interactiveMeshes = [];
+    this.sunBasePositions = null;
+
+    this.raycaster = new THREE.Raycaster();
+    this.pointer = new THREE.Vector2(-99, -99);
+    this.pointerDownPos = { x: 0, y: 0 };
+
+    // Camera tween state
+    this.defaultCamPos = new THREE.Vector3(0, 8.5, 19.5);
+    this.defaultTarget = new THREE.Vector3(0, 0, 0);
+    this.tweenTargetPos = null;
+    this.tweenLookAt = null;
+
+    this._initRenderer();
+    this._initScene();
+    this._initLights();
+    this._initBackgroundMoon();
+    this._initDaytimeMotes();
+    this._initSolarSystem();
+    this._initControls();
+    this._bindEvents();
+
+    this.animate();
+  }
+
+  _initRenderer() {
+    this.renderer = new THREE.WebGLRenderer({
+      canvas: this.canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.08;
+  }
+
+  _initScene() {
+    this.scene = new THREE.Scene();
+    this.scene.fog = new THREE.FogExp2(0xc4dae7, 0.011);
+
+    this.camera = new THREE.PerspectiveCamera(
+      44,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      200
+    );
+    this.camera.position.copy(this.defaultCamPos);
+
+    // Tilted master group for Photo 2's angled orbital plane
+    this.solarGroup = new THREE.Group();
+    this.solarGroup.rotation.x = 0.22;
+    this.solarGroup.rotation.z = -0.06;
+    this.scene.add(this.solarGroup);
+  }
+
+  _initLights() {
+    const hemiLight = new THREE.HemisphereLight(0xfcfaf4, 0x8db2c9, 1.65);
+    this.scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfffdf8, 1.55);
+    keyLight.position.set(12, 18, 14);
+    this.scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xbbe0f4, 0.95);
+    rimLight.position.set(-14, -6, -12);
+    this.scene.add(rimLight);
+  }
+
+  _initBackgroundMoon() {
+    // Giant pale milky moon in upper-left background (Photo 1 signature)
+    const moonGeo = new THREE.SphereGeometry(18, 64, 64);
+    const moonMat = new THREE.MeshStandardMaterial({
+      map: createMilkyMoonTexture(),
+      roughness: 0.92,
+      metalness: 0.02,
+      transparent: true,
+      opacity: 0.78
+    });
+    this.bgMoon = new THREE.Mesh(moonGeo, moonMat);
+    this.bgMoon.position.set(-22, 17, -42);
+    this.scene.add(this.bgMoon);
+  }
+
+  _initDaytimeMotes() {
+    // Subtle sunlit dust motes / bubbles instead of dark space stars
+    const count = 220;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 44;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 26;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 34;
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+    const mat = new THREE.PointsMaterial({
+      color: 0xfaf8f3,
+      size: 0.14,
+      transparent: true,
+      opacity: 0.65,
+      depthWrite: false
+    });
+
+    this.motes = new THREE.Points(geo, mat);
+    this.scene.add(this.motes);
+  }
+
+  _initSolarSystem() {
+    const glowTex = createSoftGlowTexture('rgba(250, 248, 243, 0.92)', 'rgba(186, 216, 234, 0.36)');
+
+    this.bodies.forEach((body) => {
+      const orbitPivot = new THREE.Group();
+      orbitPivot.rotation.z = body.orbitTilt || 0;
+      this.solarGroup.add(orbitPivot);
+
+      // Concentric orbital ring (Photo 2 mechanic in milky-white/chrome)
+      if (!body.isSun && body.orbitRadius > 0) {
+        const ringPoints = [];
+        const segments = 128;
+        for (let i = 0; i <= segments; i++) {
+          const theta = (i / segments) * Math.PI * 2;
+          ringPoints.push(
+            new THREE.Vector3(
+              Math.cos(theta) * body.orbitRadius,
+              0,
+              Math.sin(theta) * body.orbitRadius
+            )
+          );
+        }
+        const orbitGeo = new THREE.BufferGeometry().setFromPoints(ringPoints);
+        const orbitMat = new THREE.LineBasicMaterial({
+          color: 0xf7f5ef,
+          transparent: true,
+          opacity: 0.52
+        });
+        const orbitLine = new THREE.Line(orbitGeo, orbitMat);
+        orbitPivot.add(orbitLine);
+      }
+
+      // Celestial body container
+      const bodyGroup = new THREE.Group();
+      orbitPivot.add(bodyGroup);
+
+      let mesh;
+      if (body.isSun) {
+        // Organic breathing Sun core (Photo 2 silhouette, Photo 1 milky-sky palette)
+        const sunGeo = new THREE.IcosahedronGeometry(body.radius, 5);
+        this.sunBasePositions = sunGeo.attributes.position.array.slice();
+
+        const sunMat = new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color(body.colorHex),
+          emissive: new THREE.Color('#dbeaf2'),
+          emissiveIntensity: 0.35,
+          roughness: 0.22,
+          metalness: 0.08,
+          clearcoat: 0.85,
+          clearcoatRoughness: 0.15,
+          iridescence: 0.65,
+          iridescenceIOR: 1.35
+        });
+        mesh = new THREE.Mesh(sunGeo, sunMat);
+      } else {
+        const planetGeo = new THREE.SphereGeometry(body.radius, 40, 40);
+        const planetMat = new THREE.MeshPhysicalMaterial({
+          map: createPlanetSurfaceTexture(body.colorHex, body.accentHex),
+          roughness: 0.28,
+          metalness: 0.1,
+          clearcoat: 0.7,
+          clearcoatRoughness: 0.18
+        });
+        mesh = new THREE.Mesh(planetGeo, planetMat);
+      }
+
+      mesh.userData.bodyId = body.id;
+      bodyGroup.add(mesh);
+      this.interactiveMeshes.push(mesh);
+
+      // Optional chrome Space Age ring (echoing Photo 1's stainless steel accents)
+      if (body.chromeRing) {
+        const chromeGeo = new THREE.TorusGeometry(body.radius * 1.48, 0.032, 16, 80);
+        const chromeMat = new THREE.MeshStandardMaterial({
+          color: 0xe6ecef,
+          metalness: 0.92,
+          roughness: 0.14
+        });
+        const chromeRing = new THREE.Mesh(chromeGeo, chromeMat);
+        chromeRing.rotation.x = Math.PI * 0.42;
+        chromeRing.rotation.y = 0.25;
+        bodyGroup.add(chromeRing);
+      }
+
+      // Soft atmospheric halo sprite
+      const spriteMat = new THREE.SpriteMaterial({
+        map: glowTex,
+        color: new THREE.Color(body.isSun ? '#faf8f3' : body.accentHex),
+        transparent: true,
+        opacity: body.isSun ? 0.78 : 0.55,
+        depthWrite: false
+      });
+      const halo = new THREE.Sprite(spriteMat);
+      const haloScale = body.radius * (body.isSun ? 4.1 : 3.4);
+      halo.scale.set(haloScale, haloScale, 1);
+      bodyGroup.add(halo);
+
+      this.bodyEntries.push({
+        data: body,
+        orbitPivot,
+        bodyGroup,
+        mesh,
+        halo,
+        angle: body.initialAngle || 0
+      });
+    });
+  }
+
+  _initControls() {
+    this.controls = new OrbitControls(this.camera, this.canvas);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.06;
+    this.controls.enablePan = false;
+    this.controls.minDistance = 6.5;
+    this.controls.maxDistance = 32;
+    this.controls.maxPolarAngle = Math.PI * 0.72;
+    this.controls.minPolarAngle = Math.PI * 0.18;
+  }
+
+  _bindEvents() {
+    this._onResize = () => {
+      this.camera.aspect = window.innerWidth / window.innerHeight;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(window.innerWidth, window.innerHeight);
+    };
+
+    this._onPointerMove = (e) => {
+      this.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      this.pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      this._checkHover();
+    };
+
+    this._onPointerDown = (e) => {
+      this.pointerDownPos = { x: e.clientX, y: e.clientY };
+      // Cancel active camera tween if user grabs controls
+      this.tweenTargetPos = null;
+      this.tweenLookAt = null;
+    };
+
+    this._onPointerUp = (e) => {
+      const dx = e.clientX - this.pointerDownPos.x;
+      const dy = e.clientY - this.pointerDownPos.y;
+      if (Math.hypot(dx, dy) > 6) return; // Was a drag, not a click
+
+      this.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      this.pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      this.raycaster.setFromCamera(this.pointer, this.camera);
+      const hits = this.raycaster.intersectObjects(this.interactiveMeshes, false);
+
+      if (hits.length > 0) {
+        const hitId = hits[0].object.userData.bodyId;
+        this.focusBody(hitId);
+        this.onSelectBody(hitId);
+      }
+    };
+
+    window.addEventListener('resize', this._onResize);
+    this.canvas.addEventListener('pointermove', this._onPointerMove);
+    this.canvas.addEventListener('pointerdown', this._onPointerDown);
+    this.canvas.addEventListener('pointerup', this._onPointerUp);
+  }
+
+  _checkHover() {
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    const hits = this.raycaster.intersectObjects(this.interactiveMeshes, false);
+    const nextHover = hits.length > 0 ? hits[0].object.userData.bodyId : null;
+
+    if (nextHover !== this.hoveredId) {
+      this.hoveredId = nextHover;
+      this.canvas.style.cursor = nextHover ? 'pointer' : 'grab';
+      this.onHoverBody(nextHover);
+    }
+  }
+
+  focusBody(id) {
+    this.selectedId = id;
+    const entry = this.bodyEntries.find((b) => b.data.id === id);
+    if (!entry) return;
+
+    const worldPos = new THREE.Vector3();
+    entry.bodyGroup.getWorldPosition(worldPos);
+
+    const offset = entry.data.isSun
+      ? new THREE.Vector3(0, 4.5, 11.5)
+      : new THREE.Vector3(2.2, 2.6, 6.2);
+
+    this.tweenLookAt = worldPos.clone();
+    this.tweenTargetPos = worldPos.clone().add(offset);
+  }
+
+  resetCamera() {
+    this.selectedId = null;
+    this.tweenTargetPos = this.defaultCamPos.clone();
+    this.tweenLookAt = this.defaultTarget.clone();
+  }
+
+  setOrbitPaused(paused) {
+    this.isOrbitPaused = paused;
+  }
+
+  _animateSunOrganicMorph(time) {
+    const sunEntry = this.bodyEntries.find((b) => b.data.isSun);
+    if (!sunEntry || !this.sunBasePositions) return;
+
+    const posAttr = sunEntry.mesh.geometry.attributes.position;
+    const base = this.sunBasePositions;
+
+    for (let i = 0; i < posAttr.count; i++) {
+      const ix = i * 3;
+      const vx = base[ix];
+      const vy = base[ix + 1];
+      const vz = base[ix + 2];
+
+      // Gentle organic breathing like Photo 2's central core
+      const wave =
+        Math.sin(vx * 1.15 + time * 1.2) *
+        Math.cos(vy * 1.15 + time * 0.9) *
+        Math.sin(vz * 1.15 + time * 1.05);
+      const scale = 1 + wave * 0.085;
+
+      posAttr.array[ix] = vx * scale;
+      posAttr.array[ix + 1] = vy * scale;
+      posAttr.array[ix + 2] = vz * scale;
+    }
+
+    posAttr.needsUpdate = true;
+    sunEntry.mesh.geometry.computeVertexNormals();
+  }
+
+  _projectLabels() {
+    const projections = [];
+    const tempVec = new THREE.Vector3();
+    const halfW = window.innerWidth * 0.5;
+    const halfH = window.innerHeight * 0.5;
+
+    for (const entry of this.bodyEntries) {
+      entry.bodyGroup.getWorldPosition(tempVec);
+      tempVec.y += entry.data.radius + 0.55;
+      tempVec.project(this.camera);
+
+      const isVisible = tempVec.z < 1;
+      const x = tempVec.x * halfW + halfW;
+      const y = -tempVec.y * halfH + halfH;
+
+      projections.push({
+        id: entry.data.id,
+        x,
+        y,
+        isVisible
+      });
+    }
+
+    this.onFrameProject(projections);
+  }
+
+  animate = () => {
+    this._rafId = requestAnimationFrame(this.animate);
+
+    const delta = Math.min(this.clock.getDelta(), 0.05);
+    const totalTime = this.clock.elapsedTime;
+
+    if (!this.isOrbitPaused) {
+      this.elapsedOrbitTime += delta;
+    }
+
+    // Update Sun organic morph
+    this._animateSunOrganicMorph(totalTime);
+
+    // Update orbiting bodies
+    for (const entry of this.bodyEntries) {
+      const { data, bodyGroup, mesh } = entry;
+      if (!data.isSun && data.orbitRadius > 0) {
+        const theta = data.initialAngle + this.elapsedOrbitTime * data.orbitSpeed;
+        bodyGroup.position.set(
+          Math.cos(theta) * data.orbitRadius,
+          0,
+          Math.sin(theta) * data.orbitRadius
+        );
+      }
+
+      // Gentle axial spin
+      mesh.rotation.y += delta * (data.isSun ? 0.14 : 0.35);
+
+      // Subtle hover/select scale
+      const isHighlighted =
+        this.hoveredId === data.id || this.selectedId === data.id;
+      const targetScale = isHighlighted ? 1.14 : 1.0;
+      bodyGroup.scale.lerp(
+        new THREE.Vector3(targetScale, targetScale, targetScale),
+        0.1
+      );
+    }
+
+    // Slow drift for daytime motes & background moon
+    if (this.motes) {
+      this.motes.rotation.y += delta * 0.015;
+    }
+    if (this.bgMoon) {
+      this.bgMoon.rotation.y += delta * 0.008;
+    }
+
+    // Smooth camera focus tweening
+    if (this.tweenTargetPos && this.tweenLookAt) {
+      this.camera.position.lerp(this.tweenTargetPos, 0.065);
+      this.controls.target.lerp(this.tweenLookAt, 0.065);
+
+      if (this.camera.position.distanceTo(this.tweenTargetPos) < 0.08) {
+        this.tweenTargetPos = null;
+        this.tweenLookAt = null;
+      }
+    }
+
+    this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+    this._projectLabels();
+  };
+
+  dispose() {
+    cancelAnimationFrame(this._rafId);
+    window.removeEventListener('resize', this._onResize);
+    this.canvas.removeEventListener('pointermove', this._onPointerMove);
+    this.canvas.removeEventListener('pointerdown', this._onPointerDown);
+    this.canvas.removeEventListener('pointerup', this._onPointerUp);
+    this.controls.dispose();
+    this.renderer.dispose();
+  }
+}
