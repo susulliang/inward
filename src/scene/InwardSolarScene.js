@@ -28,7 +28,6 @@ export class InwardSolarScene {
 
     this.bodyEntries = [];
     this.interactiveMeshes = [];
-    this.sunBasePositions = null;
 
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2(-99, -99);
@@ -174,8 +173,9 @@ export class InwardSolarScene {
 
   _initSolarSystem() {
     const glowTex = createSoftGlowTexture('rgba(250, 248, 243, 0.92)', 'rgba(186, 216, 234, 0.36)');
+    const sunGlowTex = createSoftGlowTexture('rgba(255, 244, 224, 0.98)', 'rgba(255, 174, 102, 0.48)');
 
-    this.bodies.forEach((body) => {
+    this.bodies.forEach((body, index) => {
       const orbitPivot = new THREE.Group();
       orbitPivot.rotation.z = body.orbitTilt || 0;
       this.solarGroup.add(orbitPivot);
@@ -209,25 +209,32 @@ export class InwardSolarScene {
       orbitPivot.add(bodyGroup);
 
       let mesh;
+      let basePositions;
       if (body.isSun) {
-        // Organic breathing Sun core (Photo 2 silhouette, Photo 1 milky-sky palette)
+        // Organic breathing Sun core with warm self-illuminating orangish glow
         const sunGeo = new THREE.IcosahedronGeometry(body.radius, 5);
-        this.sunBasePositions = sunGeo.attributes.position.array.slice();
+        basePositions = sunGeo.attributes.position.array.slice();
 
         const sunMat = new THREE.MeshPhysicalMaterial({
           color: new THREE.Color(body.colorHex),
-          emissive: new THREE.Color('#eef6fa'),
-          emissiveIntensity: 0.62,
-          roughness: 0.18,
-          metalness: 0.08,
+          emissive: new THREE.Color('#ff9d52'),
+          emissiveIntensity: 1.35,
+          roughness: 0.16,
+          metalness: 0.05,
           clearcoat: 0.85,
           clearcoatRoughness: 0.15,
-          iridescence: 0.65,
+          iridescence: 0.45,
           iridescenceIOR: 1.35
         });
         mesh = new THREE.Mesh(sunGeo, sunMat);
+
+        const sunLight = new THREE.PointLight(0xffbe86, 2.4, 30, 1.3);
+        bodyGroup.add(sunLight);
       } else {
-        const planetGeo = new THREE.SphereGeometry(body.radius, 40, 40);
+        // Subdivided icosahedron so every planet morphs organically like the Sun
+        const planetGeo = new THREE.IcosahedronGeometry(body.radius, 4);
+        basePositions = planetGeo.attributes.position.array.slice();
+
         const planetMat = new THREE.MeshPhysicalMaterial({
           map: createPlanetSurfaceTexture(body.colorHex, body.accentHex),
           emissive: new THREE.Color(body.colorHex),
@@ -258,30 +265,31 @@ export class InwardSolarScene {
         bodyGroup.add(chromeRing);
       }
 
-      // Double-layered mysterious atmospheric glow around Sun & planets
+      // Double-layered atmospheric glow around Sun & planets
+      const activeGlowTex = body.isSun ? sunGlowTex : glowTex;
       const innerGlowMat = new THREE.SpriteMaterial({
-        map: glowTex,
-        color: new THREE.Color(body.isSun ? '#fffdf7' : body.accentHex),
+        map: activeGlowTex,
+        color: new THREE.Color(body.isSun ? '#ffdcb8' : body.accentHex),
         transparent: true,
-        opacity: body.isSun ? 0.9 : 0.72,
+        opacity: body.isSun ? 0.95 : 0.72,
         blending: THREE.AdditiveBlending,
         depthWrite: false
       });
       const halo = new THREE.Sprite(innerGlowMat);
-      const haloScale = body.radius * (body.isSun ? 4.4 : 3.6);
+      const haloScale = body.radius * (body.isSun ? 4.8 : 3.6);
       halo.scale.set(haloScale, haloScale, 1);
       bodyGroup.add(halo);
 
       const outerCoronaMat = new THREE.SpriteMaterial({
-        map: glowTex,
-        color: new THREE.Color(body.isSun ? '#cbe3f2' : body.colorHex),
+        map: activeGlowTex,
+        color: new THREE.Color(body.isSun ? '#ffa866' : body.colorHex),
         transparent: true,
-        opacity: body.isSun ? 0.48 : 0.34,
+        opacity: body.isSun ? 0.58 : 0.34,
         blending: THREE.AdditiveBlending,
         depthWrite: false
       });
       const outerCorona = new THREE.Sprite(outerCoronaMat);
-      const coronaScale = body.radius * (body.isSun ? 7.2 : 5.6);
+      const coronaScale = body.radius * (body.isSun ? 7.8 : 5.6);
       outerCorona.scale.set(coronaScale, coronaScale, 1);
       bodyGroup.add(outerCorona);
 
@@ -291,6 +299,13 @@ export class InwardSolarScene {
         bodyGroup,
         mesh,
         halo,
+        outerCorona,
+        haloBaseScale: haloScale,
+        coronaBaseScale: coronaScale,
+        basePositions,
+        morphAmp: body.isSun ? 0.085 : 0.068 + (index % 3) * 0.014,
+        morphSpeed: body.isSun ? 1.0 : 0.85 + index * 0.16,
+        morphPhase: index * 1.45,
         angle: body.initialAngle || 0
       });
     });
@@ -388,33 +403,40 @@ export class InwardSolarScene {
     this.isOrbitPaused = paused;
   }
 
-  _animateSunOrganicMorph(time) {
-    const sunEntry = this.bodyEntries.find((b) => b.data.isSun);
-    if (!sunEntry || !this.sunBasePositions) return;
+  _animateOrganicMorphs(time) {
+    for (const entry of this.bodyEntries) {
+      const { mesh, basePositions, data, morphAmp, morphSpeed, morphPhase } = entry;
+      if (!basePositions) continue;
 
-    const posAttr = sunEntry.mesh.geometry.attributes.position;
-    const base = this.sunBasePositions;
+      const posAttr = mesh.geometry.attributes.position;
+      const invRadius = 1 / (data.radius || 1);
+      const t = time * morphSpeed + morphPhase;
 
-    for (let i = 0; i < posAttr.count; i++) {
-      const ix = i * 3;
-      const vx = base[ix];
-      const vy = base[ix + 1];
-      const vz = base[ix + 2];
+      for (let i = 0; i < posAttr.count; i++) {
+        const ix = i * 3;
+        const vx = basePositions[ix];
+        const vy = basePositions[ix + 1];
+        const vz = basePositions[ix + 2];
 
-      // Gentle organic breathing like Photo 2's central core
-      const wave =
-        Math.sin(vx * 1.15 + time * 1.2) *
-        Math.cos(vy * 1.15 + time * 0.9) *
-        Math.sin(vz * 1.15 + time * 1.05);
-      const scale = 1 + wave * 0.085;
+        // Normalize by radius so morphing proportions stay organic across all planet sizes
+        const nx = vx * invRadius * 2.5;
+        const ny = vy * invRadius * 2.5;
+        const nz = vz * invRadius * 2.5;
 
-      posAttr.array[ix] = vx * scale;
-      posAttr.array[ix + 1] = vy * scale;
-      posAttr.array[ix + 2] = vz * scale;
+        const wave =
+          Math.sin(nx + t * 1.2) *
+          Math.cos(ny + t * 0.9) *
+          Math.sin(nz + t * 1.05);
+        const scale = 1 + wave * morphAmp;
+
+        posAttr.array[ix] = vx * scale;
+        posAttr.array[ix + 1] = vy * scale;
+        posAttr.array[ix + 2] = vz * scale;
+      }
+
+      posAttr.needsUpdate = true;
+      mesh.geometry.computeVertexNormals();
     }
-
-    posAttr.needsUpdate = true;
-    sunEntry.mesh.geometry.computeVertexNormals();
   }
 
   _projectLabels() {
@@ -453,12 +475,12 @@ export class InwardSolarScene {
       this.elapsedOrbitTime += delta;
     }
 
-    // Update Sun organic morph
-    this._animateSunOrganicMorph(totalTime);
+    // Update organic morphing for Sun & all planets
+    this._animateOrganicMorphs(totalTime);
 
     // Update orbiting bodies
     for (const entry of this.bodyEntries) {
-      const { data, bodyGroup, mesh } = entry;
+      const { data, bodyGroup, mesh, halo, outerCorona, haloBaseScale, coronaBaseScale } = entry;
       if (!data.isSun && data.orbitRadius > 0) {
         const theta = data.initialAngle + this.elapsedOrbitTime * data.orbitSpeed;
         bodyGroup.position.set(
@@ -470,6 +492,13 @@ export class InwardSolarScene {
 
       // Gentle axial spin
       mesh.rotation.y += delta * (data.isSun ? 0.14 : 0.35);
+
+      // Subtle breathing pulse on the Sun's self-illuminating glow
+      if (data.isSun && halo && outerCorona) {
+        const pulse = 1 + Math.sin(totalTime * 1.6) * 0.06;
+        halo.scale.set(haloBaseScale * pulse, haloBaseScale * pulse, 1);
+        outerCorona.scale.set(coronaBaseScale * pulse, coronaBaseScale * pulse, 1);
+      }
 
       // Subtle hover/select scale
       const isHighlighted =
