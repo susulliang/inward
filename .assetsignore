@@ -1,6 +1,7 @@
 .git
 .gitignore
 .assetsignore
+.wrangler
 wrangler.jsonc
 package.json
 package-lock.json
