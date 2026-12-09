@@ -29,32 +29,39 @@ function bootstrap() {
     drawer.open(bodyData);
   };
 
-  hud = new HudController({
-    bodies: CELESTIAL_BODIES,
-    labelsContainer,
-    orbitBarContainer,
-    onSelect: selectSection
-  });
+  const hideVeil = () => {
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        loadingVeil.classList.add('is-hidden');
+      }, 220);
+    });
+  };
 
-  scene = new InwardSolarScene(canvas, CELESTIAL_BODIES, {
-    onSelectBody: (id) => selectSection(id),
-    onFrameProject: (projections) => hud.updateLabelPositions(projections)
-  });
+  try {
+    hud = new HudController({
+      bodies: CELESTIAL_BODIES,
+      labelsContainer,
+      orbitBarContainer,
+      onSelect: selectSection
+    });
 
-  brandHomeBtn.addEventListener('click', () => selectSection('inward'));
-  brandHomeBtn.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      selectSection('inward');
-    }
-  });
+    scene = new InwardSolarScene(canvas, CELESTIAL_BODIES, {
+      onSelectBody: (id) => selectSection(id),
+      onFrameProject: (projections) => hud.updateLabelPositions(projections)
+    });
 
-  // Fade out loading veil once scene is ready
-  requestAnimationFrame(() => {
-    setTimeout(() => {
-      loadingVeil.classList.add('is-hidden');
-    }, 320);
-  });
+    brandHomeBtn.addEventListener('click', () => selectSection('inward'));
+    brandHomeBtn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectSection('inward');
+      }
+    });
+  } catch (err) {
+    console.error('Failed to initialize Inward scene:', err);
+  } finally {
+    hideVeil();
+  }
 }
 
 bootstrap();
