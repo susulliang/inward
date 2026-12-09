@@ -4,29 +4,30 @@
    ========================================================================== */
 
 :root {
-  /* Core Palette (Photo 1) */
-  --milk-white: #f4f1ea;
-  --milk-pure: #faf8f3;
-  --sky-pale: #cfe1ec;
-  --sky-mid: #a7c5d8;
-  --sky-deep: #86acc4;
+  /* Core Palette (Photo 1 High-Contrast Milky Off-White & Deepened Sky Blue) */
+  --milk-white: #f7f4ec;
+  --milk-pure: #fffdf8;
+  --sky-pale: #c5deed;
+  --sky-mid: #6e95b2;
+  --sky-deep: #34546d;
+  --sky-abyss: #1d3345;
   --sage-arch: #9eb2aa;
   --sage-muted: #7b9189;
   --chrome-silver: #d9e1e5;
-  --chrome-edge: rgba(255, 255, 255, 0.85);
+  --chrome-edge: rgba(255, 255, 255, 0.9);
 
   /* Ink & Contrast */
-  --ink-primary: #1a2833;
-  --ink-secondary: #435968;
-  --ink-soft: #667d8c;
+  --ink-primary: #14222d;
+  --ink-secondary: #374f60;
+  --ink-soft: #5c7587;
 
   /* Glass Surfaces */
-  --glass-milk: rgba(246, 243, 236, 0.74);
-  --glass-milk-strong: rgba(248, 246, 240, 0.88);
-  --glass-sky: rgba(207, 225, 236, 0.56);
-  --glass-border: rgba(255, 255, 255, 0.8);
-  --shadow-airy: 0 14px 40px rgba(72, 104, 126, 0.16);
-  --shadow-pill: 0 6px 20px rgba(64, 96, 118, 0.14);
+  --glass-milk: rgba(252, 249, 242, 0.84);
+  --glass-milk-strong: rgba(253, 251, 246, 0.93);
+  --glass-sky: rgba(108, 149, 178, 0.42);
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --shadow-airy: 0 18px 48px rgba(18, 35, 48, 0.34);
+  --shadow-pill: 0 8px 24px rgba(18, 35, 48, 0.24);
 
   /* Typography */
   --font-street: 'Sedgwick Ave Display', cursive;
@@ -54,7 +55,10 @@ body {
   overflow: hidden;
   font-family: var(--font-ui);
   color: var(--ink-primary);
-  background: linear-gradient(155deg, #eaece6 0%, #c8dce8 42%, #a2c1d6 78%, #93b5cb 100%);
+  background:
+    radial-gradient(circle at 14% 12%, rgba(248, 245, 236, 0.85) 0%, rgba(190, 218, 235, 0.32) 32%, transparent 62%),
+    radial-gradient(circle at 86% 84%, rgba(24, 44, 61, 0.72) 0%, transparent 55%),
+    linear-gradient(150deg, #b8d2e2 0%, #6d95b2 38%, #3c607c 72%, #233c50 100%);
   -webkit-font-smoothing: antialiased;
   user-select: none;
 }
@@ -297,8 +301,8 @@ body {
   font-family: var(--font-ui);
   font-weight: 700;
   font-size: 0.92rem;
-  color: var(--ink-primary);
-  opacity: 0.85;
+  color: var(--milk-pure);
+  text-shadow: 0 2px 12px rgba(18, 35, 48, 0.45);
   margin-bottom: 4px;
 }
 
@@ -306,8 +310,8 @@ body {
   font-family: var(--font-ui);
   font-size: 0.75rem;
   line-height: 1.45;
-  color: var(--ink-secondary);
-  opacity: 0.85;
+  color: rgba(247, 244, 236, 0.88);
+  text-shadow: 0 2px 10px rgba(18, 35, 48, 0.45);
 }
 
 /* ==========================================================================

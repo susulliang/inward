@@ -22,3 +22,12 @@ python -m http.server 8080
 ```
 
 Then open `http://localhost:8080` in your browser.
+
+## Deploy to Cloudflare Workers
+
+This app is prepped for Cloudflare Workers Static Assets via `wrangler.jsonc` and `.assetsignore`:
+
+```bash
+npx wrangler dev
+npx wrangler deploy
+```

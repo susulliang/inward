@@ -3,7 +3,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {
   createMilkyMoonTexture,
   createSoftGlowTexture,
-  createPlanetSurfaceTexture
+  createPlanetSurfaceTexture,
+  createMistCloudTexture
 } from './proceduralTextures.js';
 
 /**
@@ -43,6 +44,7 @@ export class InwardSolarScene {
     this._initScene();
     this._initLights();
     this._initBackgroundMoon();
+    this._initAtmosphericMist();
     this._initDaytimeMotes();
     this._initSolarSystem();
     this._initControls();
@@ -66,7 +68,7 @@ export class InwardSolarScene {
 
   _initScene() {
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(0xc4dae7, 0.011);
+    this.scene.fog = new THREE.FogExp2(0x416680, 0.022);
 
     this.camera = new THREE.PerspectiveCamera(
       44,
@@ -104,11 +106,44 @@ export class InwardSolarScene {
       roughness: 0.92,
       metalness: 0.02,
       transparent: true,
-      opacity: 0.78
+      opacity: 0.82
     });
     this.bgMoon = new THREE.Mesh(moonGeo, moonMat);
     this.bgMoon.position.set(-22, 17, -42);
     this.scene.add(this.bgMoon);
+  }
+
+  _initAtmosphericMist() {
+    const mistTex = createMistCloudTexture();
+    this.mistGroup = new THREE.Group();
+    this.mistSprites = [];
+
+    for (let i = 0; i < 24; i++) {
+      const mat = new THREE.SpriteMaterial({
+        map: mistTex,
+        color: i % 2 === 0 ? 0xd9eaf4 : 0xa3c4da,
+        transparent: true,
+        opacity: 0.16 + Math.random() * 0.14,
+        depthWrite: false
+      });
+      const sprite = new THREE.Sprite(mat);
+      const angle = (i / 24) * Math.PI * 2 + Math.random() * 0.4;
+      const dist = 4 + Math.random() * 17;
+      sprite.position.set(
+        Math.cos(angle) * dist,
+        (Math.random() - 0.5) * 6.5,
+        Math.sin(angle) * dist - 2
+      );
+      const scale = 9 + Math.random() * 11;
+      sprite.scale.set(scale * 1.45, scale, 1);
+      sprite.userData.driftSpeed = (Math.random() - 0.5) * 0.04;
+      sprite.userData.baseY = sprite.position.y;
+      sprite.userData.phase = Math.random() * Math.PI * 2;
+      this.mistGroup.add(sprite);
+      this.mistSprites.push(sprite);
+    }
+
+    this.scene.add(this.mistGroup);
   }
 
   _initDaytimeMotes() {
@@ -180,9 +215,9 @@ export class InwardSolarScene {
 
         const sunMat = new THREE.MeshPhysicalMaterial({
           color: new THREE.Color(body.colorHex),
-          emissive: new THREE.Color('#dbeaf2'),
-          emissiveIntensity: 0.35,
-          roughness: 0.22,
+          emissive: new THREE.Color('#eef6fa'),
+          emissiveIntensity: 0.62,
+          roughness: 0.18,
           metalness: 0.08,
           clearcoat: 0.85,
           clearcoatRoughness: 0.15,
@@ -194,10 +229,12 @@ export class InwardSolarScene {
         const planetGeo = new THREE.SphereGeometry(body.radius, 40, 40);
         const planetMat = new THREE.MeshPhysicalMaterial({
           map: createPlanetSurfaceTexture(body.colorHex, body.accentHex),
-          roughness: 0.28,
+          emissive: new THREE.Color(body.colorHex),
+          emissiveIntensity: 0.24,
+          roughness: 0.25,
           metalness: 0.1,
-          clearcoat: 0.7,
-          clearcoatRoughness: 0.18
+          clearcoat: 0.72,
+          clearcoatRoughness: 0.16
         });
         mesh = new THREE.Mesh(planetGeo, planetMat);
       }
@@ -220,18 +257,32 @@ export class InwardSolarScene {
         bodyGroup.add(chromeRing);
       }
 
-      // Soft atmospheric halo sprite
-      const spriteMat = new THREE.SpriteMaterial({
+      // Double-layered mysterious atmospheric glow around Sun & planets
+      const innerGlowMat = new THREE.SpriteMaterial({
         map: glowTex,
-        color: new THREE.Color(body.isSun ? '#faf8f3' : body.accentHex),
+        color: new THREE.Color(body.isSun ? '#fffdf7' : body.accentHex),
         transparent: true,
-        opacity: body.isSun ? 0.78 : 0.55,
+        opacity: body.isSun ? 0.9 : 0.72,
+        blending: THREE.AdditiveBlending,
         depthWrite: false
       });
-      const halo = new THREE.Sprite(spriteMat);
-      const haloScale = body.radius * (body.isSun ? 4.1 : 3.4);
+      const halo = new THREE.Sprite(innerGlowMat);
+      const haloScale = body.radius * (body.isSun ? 4.4 : 3.6);
       halo.scale.set(haloScale, haloScale, 1);
       bodyGroup.add(halo);
+
+      const outerCoronaMat = new THREE.SpriteMaterial({
+        map: glowTex,
+        color: new THREE.Color(body.isSun ? '#cbe3f2' : body.colorHex),
+        transparent: true,
+        opacity: body.isSun ? 0.48 : 0.34,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const outerCorona = new THREE.Sprite(outerCoronaMat);
+      const coronaScale = body.radius * (body.isSun ? 7.2 : 5.6);
+      outerCorona.scale.set(coronaScale, coronaScale, 1);
+      bodyGroup.add(outerCorona);
 
       this.bodyEntries.push({
         data: body,
@@ -429,9 +480,17 @@ export class InwardSolarScene {
       );
     }
 
-    // Slow drift for daytime motes & background moon
+    // Slow drift for daytime motes, mist & background moon
     if (this.motes) {
       this.motes.rotation.y += delta * 0.015;
+    }
+    if (this.mistGroup) {
+      this.mistGroup.rotation.y -= delta * 0.012;
+      for (const sprite of this.mistSprites) {
+        sprite.position.y =
+          sprite.userData.baseY +
+          Math.sin(totalTime * 0.35 + sprite.userData.phase) * 0.45;
+      }
     }
     if (this.bgMoon) {
       this.bgMoon.rotation.y += delta * 0.008;

@@ -10,14 +10,11 @@ function bootstrap() {
   const drawerEl = document.getElementById('section-drawer');
   const drawerContentEl = document.getElementById('drawer-content');
   const drawerCloseBtn = document.getElementById('drawer-close-btn');
-  const toggleOrbitBtn = document.getElementById('toggle-orbit-btn');
-  const resetCamBtn = document.getElementById('reset-cam-btn');
   const brandHomeBtn = document.getElementById('brand-home-btn');
   const loadingVeil = document.getElementById('loading-veil');
 
   let scene = null;
   let hud = null;
-  let isPaused = false;
 
   const drawer = new SectionDrawer(drawerEl, drawerContentEl, drawerCloseBtn, () => {
     hud.setActive(null);
@@ -42,21 +39,6 @@ function bootstrap() {
   scene = new InwardSolarScene(canvas, CELESTIAL_BODIES, {
     onSelectBody: (id) => selectSection(id),
     onFrameProject: (projections) => hud.updateLabelPositions(projections)
-  });
-
-  toggleOrbitBtn.addEventListener('click', () => {
-    isPaused = !isPaused;
-    scene.setOrbitPaused(isPaused);
-    toggleOrbitBtn.classList.toggle('is-active', isPaused);
-    toggleOrbitBtn.querySelector('.btn-label').textContent = isPaused
-      ? 'RESUME ORBIT'
-      : 'PAUSE ORBIT';
-  });
-
-  resetCamBtn.addEventListener('click', () => {
-    drawer.close();
-    scene.resetCamera();
-    hud.setActive(null);
   });
 
   brandHomeBtn.addEventListener('click', () => selectSection('inward'));
