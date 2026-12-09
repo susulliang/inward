@@ -266,15 +266,19 @@ body {
 }
 
 .orbit-label-text {
-  font-family: var(--font-street);
-  font-size: 1.05rem;
-  letter-spacing: 0.04em;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
   color: var(--ink-primary);
   line-height: 1;
 }
 
 .orbit-label.is-sun .orbit-label-text {
+  font-family: var(--font-street);
+  font-weight: 400;
   font-size: 1.25rem;
+  letter-spacing: 0.04em;
 }
 
 .orbit-label-tag {
@@ -633,32 +637,115 @@ body {
 
 @media (max-width: 768px) {
   #hud-header {
-    top: 14px;
-    left: 14px;
-    right: 14px;
-    flex-direction: column;
-    align-items: flex-start;
+    top: max(12px, env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
   }
 
-  .hud-meta {
-    justify-content: flex-start;
+  .brand-lockup {
+    padding: 8px 14px 8px 12px;
+    gap: 10px;
   }
 
-  .status-pill {
-    display: none;
+  .brand-emblem {
+    width: 36px;
+    height: 18px;
+  }
+
+  .brand-text h1 {
+    font-size: 1.35rem;
+  }
+
+  .brand-subtitle {
+    font-size: 0.54rem;
+    letter-spacing: 0.1em;
+  }
+
+  .orbit-label {
+    padding: 4px 10px;
+    gap: 5px;
+  }
+
+  .orbit-label-dot {
+    width: 7px;
+    height: 7px;
+  }
+
+  .orbit-label-text {
+    font-size: 0.72rem;
+  }
+
+  .orbit-label.is-sun {
+    padding: 6px 13px;
+  }
+
+  .orbit-label.is-sun .orbit-label-text {
+    font-size: 1.05rem;
   }
 
   #sky-caption {
     display: none;
   }
 
+  #hud-orbit-bar {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    padding: 6px 8px;
+    gap: 5px;
+    max-width: calc(100vw - 20px);
+  }
+
+  .orbit-nav-btn {
+    padding: 7px 11px;
+    font-size: 0.68rem;
+    gap: 6px;
+  }
+
+  .orbit-nav-swatch {
+    width: 7px;
+    height: 7px;
+  }
+
   #section-drawer {
     top: auto;
-    right: 12px;
-    left: 12px;
-    bottom: 82px;
+    right: 10px;
+    left: 10px;
+    bottom: calc(66px + env(safe-area-inset-bottom));
     width: auto;
-    height: min(62vh, 480px);
+    height: min(58vh, 440px);
+  }
+
+  .drawer-inner {
+    padding: 20px 18px 18px;
+    border-radius: 22px;
+  }
+
+  .drawer-title {
+    font-size: 2.05rem;
+  }
+
+  .drawer-tagline {
+    font-size: 0.85rem;
+    margin-bottom: 14px;
+  }
+
+  .drawer-graphic-card {
+    height: 112px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+
+  .drawer-graphic-svg {
+    width: 82px;
+    height: 82px;
+  }
+
+  .drawer-graphic-meta {
+    font-size: 0.62rem;
+  }
+
+  .drawer-body {
+    font-size: 0.84rem;
+    margin-bottom: 14px;
   }
 
   #section-drawer.drawer-closed {

@@ -34,8 +34,9 @@ export class InwardSolarScene {
     this.pointer = new THREE.Vector2(-99, -99);
     this.pointerDownPos = { x: 0, y: 0 };
 
-    // Camera tween state
-    this.defaultCamPos = new THREE.Vector3(0, 8.5, 19.5);
+    // Camera tween state (pull back on portrait mobile so all orbits fit)
+    const isPortrait = window.innerWidth < window.innerHeight;
+    this.defaultCamPos = new THREE.Vector3(0, isPortrait ? 11 : 8.5, isPortrait ? 26 : 19.5);
     this.defaultTarget = new THREE.Vector3(0, 0, 0);
     this.tweenTargetPos = null;
     this.tweenLookAt = null;
@@ -301,7 +302,7 @@ export class InwardSolarScene {
     this.controls.dampingFactor = 0.06;
     this.controls.enablePan = false;
     this.controls.minDistance = 6.5;
-    this.controls.maxDistance = 32;
+    this.controls.maxDistance = 38;
     this.controls.maxPolarAngle = Math.PI * 0.72;
     this.controls.minPolarAngle = Math.PI * 0.18;
   }
