@@ -62,7 +62,7 @@ export class InwardSolarScene {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.16;
+    this.renderer.toneMappingExposure = 0.96;
   }
 
   _initScene() {
@@ -85,16 +85,20 @@ export class InwardSolarScene {
   }
 
   _initLights() {
-    const hemiLight = new THREE.HemisphereLight(0xfdf7ec, 0x2c465c, 1.3);
+    const hemiLight = new THREE.HemisphereLight(0xfdf7ec, 0x2c465c, 1.2);
     this.scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfffdf8, 1.8);
+    const keyLight = new THREE.DirectionalLight(0xfffdf8, 1.15);
     keyLight.position.set(12, 18, 14);
     this.scene.add(keyLight);
 
     const rimLight = new THREE.DirectionalLight(0x9cc8e6, 0.85);
     rimLight.position.set(-14, -6, -12);
     this.scene.add(rimLight);
+
+    const sunPoint = new THREE.PointLight(0xfff4d4, 2.2, 46, 1.4);
+    sunPoint.position.set(0, 0, 0);
+    this.solarGroup.add(sunPoint);
   }
 
   _initBackgroundMoon() {
@@ -211,10 +215,10 @@ export class InwardSolarScene {
 
         const planetMat = new THREE.MeshPhysicalMaterial({
           map: createPlanetSurfaceTexture(body.colorHex, body.accentHex),
-          emissive: new THREE.Color(body.accentHex),
-          emissiveIntensity: 0.55,
+          emissive: new THREE.Color(body.colorHex),
+          emissiveIntensity: 0.45,
           roughness: 0.22,
-          metalness: 0.12,
+          metalness: 0.1,
           clearcoat: 0.75,
           clearcoatRoughness: 0.14,
           fog: false
@@ -246,27 +250,27 @@ export class InwardSolarScene {
         map: activeGlowTex,
         color: new THREE.Color(body.isSun ? '#ffe3bd' : body.accentHex),
         transparent: true,
-        opacity: body.isSun ? 1.0 : 0.6,
+        opacity: body.isSun ? 1.0 : 0.82,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         fog: false
       });
       const halo = new THREE.Sprite(innerGlowMat);
-      const haloScale = body.radius * (body.isSun ? 4.8 : 3.6);
+      const haloScale = body.radius * (body.isSun ? 4.8 : 4.0);
       halo.scale.set(haloScale, haloScale, 1);
       bodyGroup.add(halo);
 
       const outerCoronaMat = new THREE.SpriteMaterial({
         map: activeGlowTex,
-        color: new THREE.Color(body.isSun ? '#ff9a55' : body.colorHex),
+        color: new THREE.Color(body.isSun ? '#ffbe78' : body.colorHex),
         transparent: true,
-        opacity: body.isSun ? 0.72 : 0.32,
+        opacity: body.isSun ? 0.72 : 0.48,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         fog: false
       });
       const outerCorona = new THREE.Sprite(outerCoronaMat);
-      const coronaScale = body.radius * (body.isSun ? 7.8 : 5.6);
+      const coronaScale = body.radius * (body.isSun ? 7.8 : 6.2);
       outerCorona.scale.set(coronaScale, coronaScale, 1);
       bodyGroup.add(outerCorona);
 
