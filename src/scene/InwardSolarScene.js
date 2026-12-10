@@ -45,7 +45,6 @@ export class InwardSolarScene {
     this._initLights();
     this._initBackgroundMoon();
     this._initAtmosphericMist();
-    this._initDaytimeMotes();
     this._initSolarSystem();
     this._initControls();
     this._bindEvents();
@@ -146,38 +145,6 @@ export class InwardSolarScene {
     this.scene.add(this.mistGroup);
   }
 
-  _initDaytimeMotes() {
-    // Subtle sunlit dust motes / bubbles instead of dark space stars
-    const count = 220;
-    const positions = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      // Keep motes out of the Sun's halo region so the glow stays clean
-      let x, y, z;
-      do {
-        x = (Math.random() - 0.5) * 46;
-        y = (Math.random() - 0.5) * 26;
-        z = (Math.random() - 0.5) * 36;
-      } while (Math.hypot(x, z) < 10.5);
-      positions[i * 3] = x;
-      positions[i * 3 + 1] = y;
-      positions[i * 3 + 2] = z;
-    }
-
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-
-    const mat = new THREE.PointsMaterial({
-      color: 0xfaf8f3,
-      size: 0.12,
-      transparent: true,
-      opacity: 0.42,
-      depthWrite: false
-    });
-
-    this.motes = new THREE.Points(geo, mat);
-    this.scene.add(this.motes);
-  }
-
   _initSolarSystem() {
     const glowTex = createSoftGlowTexture('rgba(250, 248, 243, 0.92)', 'rgba(186, 216, 234, 0.36)');
     const sunGlowTex = createSoftGlowTexture('rgba(255, 244, 224, 0.98)', 'rgba(255, 174, 102, 0.48)');
@@ -230,8 +197,6 @@ export class InwardSolarScene {
           metalness: 0.05,
           clearcoat: 0.85,
           clearcoatRoughness: 0.15,
-          iridescence: 0.3,
-          iridescenceIOR: 1.35,
           fog: false
         });
         mesh = new THREE.Mesh(sunGeo, sunMat);
@@ -521,10 +486,7 @@ export class InwardSolarScene {
       );
     }
 
-    // Slow drift for daytime motes, mist & background moon
-    if (this.motes) {
-      this.motes.rotation.y += delta * 0.015;
-    }
+    // Slow drift for mist & background moon
     if (this.mistGroup) {
       this.mistGroup.rotation.y -= delta * 0.012;
       for (const sprite of this.mistSprites) {
