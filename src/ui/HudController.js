@@ -24,7 +24,7 @@ export class HudController {
       btn.dataset.id = body.id;
       btn.innerHTML = `
         <span class="orbit-label-dot" style="background:${body.colorHex};"></span>
-        <span class="orbit-label-text">${body.name}</span>
+        <span class="orbit-label-text">${body.label || body.name}</span>
       `;
       btn.addEventListener('click', () => this.onSelect(body.id));
 
@@ -41,7 +41,7 @@ export class HudController {
       btn.dataset.id = body.id;
       btn.innerHTML = `
         <span class="orbit-nav-swatch" style="background:${body.colorHex};"></span>
-        <span>${body.name}</span>
+        <span>${body.navLabel || body.name}</span>
       `;
       btn.addEventListener('click', () => this.onSelect(body.id));
 

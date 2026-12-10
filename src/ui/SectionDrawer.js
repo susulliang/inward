@@ -11,7 +11,31 @@ const SECTION_GRAPHICS = {
       <circle cx="60" cy="60" r="5" fill="currentColor" />
     </svg>
   `,
-  parties: `
+  tue: `
+    <svg class="drawer-graphic-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="60" cy="60" r="44" stroke="currentColor" stroke-width="1.8" />
+      <ellipse cx="60" cy="60" rx="40" ry="18" stroke="currentColor" stroke-width="1.4" />
+      <ellipse cx="60" cy="60" rx="28" ry="12" stroke="currentColor" stroke-width="1.3" />
+      <circle cx="60" cy="60" r="6" fill="currentColor" />
+    </svg>
+  `,
+  wed: `
+    <svg class="drawer-graphic-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="60" cy="60" r="42" stroke="currentColor" stroke-width="1.8" />
+      <circle cx="60" cy="60" r="24" stroke="currentColor" stroke-width="1.3" stroke-dasharray="3 3" />
+      <circle cx="60" cy="60" r="8" fill="rgba(255,255,255,0.8)" stroke="currentColor" stroke-width="1.8" />
+      <path d="M84 26 L70 56" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      <circle cx="84" cy="26" r="4" fill="currentColor" />
+    </svg>
+  `,
+  thu: `
+    <svg class="drawer-graphic-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="20" y="30" width="80" height="54" rx="8" fill="rgba(255,255,255,0.6)" stroke="currentColor" stroke-width="1.8" />
+      <polygon points="52,45 52,69 74,57" fill="currentColor" />
+      <line x1="36" y1="94" x2="84" y2="94" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </svg>
+  `,
+  fri: `
     <svg class="drawer-graphic-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
       <circle cx="60" cy="60" r="42" stroke="currentColor" stroke-width="2" />
       <circle cx="60" cy="60" r="28" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3" />
@@ -20,29 +44,22 @@ const SECTION_GRAPHICS = {
       <circle cx="92" cy="28" r="6" fill="currentColor" />
     </svg>
   `,
-  healings: `
+  sat: `
     <svg class="drawer-graphic-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="60" cy="60" r="44" stroke="currentColor" stroke-width="1.3" opacity="0.5" />
-      <circle cx="60" cy="60" r="31" stroke="currentColor" stroke-width="1.5" opacity="0.75" />
-      <circle cx="60" cy="60" r="18" fill="rgba(255,255,255,0.7)" stroke="currentColor" stroke-width="1.8" />
-      <path d="M60 12 V26 M60 94 V108 M12 60 H26 M94 60 H108" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+      <rect x="18" y="38" width="84" height="44" rx="8" fill="rgba(255,255,255,0.6)" stroke="currentColor" stroke-width="1.8" />
+      <circle cx="40" cy="60" r="14" stroke="currentColor" stroke-width="1.6" />
+      <circle cx="80" cy="60" r="14" stroke="currentColor" stroke-width="1.6" />
+      <circle cx="40" cy="60" r="3.5" fill="currentColor" />
+      <circle cx="80" cy="60" r="3.5" fill="currentColor" />
     </svg>
   `,
-  socials: `
+  sun_day: `
     <svg class="drawer-graphic-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
       <circle cx="44" cy="54" r="24" fill="rgba(255,255,255,0.55)" stroke="currentColor" stroke-width="1.8" />
       <circle cx="76" cy="66" r="24" fill="rgba(207,225,236,0.55)" stroke="currentColor" stroke-width="1.8" />
       <circle cx="44" cy="54" r="4" fill="currentColor" />
       <circle cx="76" cy="66" r="4" fill="currentColor" />
       <line x1="22" y1="98" x2="98" y2="22" stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 4" />
-    </svg>
-  `,
-  elixirs: `
-    <svg class="drawer-graphic-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M38 28 H82 L68 62 V94 H52 V62 L38 28 Z" fill="rgba(255,255,255,0.65)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-      <line x1="44" y1="94" x2="76" y2="94" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-      <circle cx="60" cy="44" r="5" stroke="currentColor" stroke-width="1.4" />
-      <circle cx="84" cy="20" r="4" fill="currentColor" />
     </svg>
   `
 };
@@ -88,7 +105,7 @@ export class SectionDrawer {
         <div class="drawer-graphic-meta">
           <div>${bodyData.coordinates}</div>
           <div>${bodyData.hours}</div>
-          <div>LOW ABV // SPACE AGE</div>
+          <div>INWARD // CHENGDU</div>
         </div>
       </div>
 

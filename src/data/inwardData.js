@@ -1,203 +1,280 @@
 /**
- * Modular data for the INWARD solar system.
- * Sun = "Inward" (Core), Orbiting Stars/Planets = Parties, Healings, Socials, Elixirs, Sound.
- * Color palette stays strictly within Photo 1's milky off-white, sky-blue, sage-cream, and chrome tones.
+ * Real bar events for INWARD (Chengdu) from the weekly poster.
+ * Sun = "INWARD" (Core)
+ * 6 Orbiting Planets = TUE, WED, THU, FRI, SAT, SUN
  */
 
 export const CELESTIAL_BODIES = [
   {
     id: 'inward',
     name: 'INWARD',
-    kicker: 'SOLAR CORE // 00',
+    label: 'INWARD',
+    navLabel: 'INWARD',
+    kicker: 'SOLAR CORE // CHENGDU',
     isSun: true,
-    tagline: 'Day Dream, Day Bar — a Space Age sanctuary for slow afternoons & luminous nights.',
+    tagline: 'Wishing You a Chill & Lovely Evening. — Open Daily 20:00–02:00.',
     description:
-      'Anchored at the center of our orbit, Inward blends low-ABV botanical mixology, street-skate energy, and retro-futuristic calm. Drift in for golden-hour pours, stay as the room tilts into cosmic sound.',
+      'Located at 四川省成都市武侯区一环路南一段9号-1凯悦新城. Six nights a week of curated music, open-air cinema, open-deck DJ sets, and community sessions—paired with crisp cocktails and easy Chengdu nights.',
     orbitRadius: 0,
     orbitSpeed: 0,
     orbitTilt: 0,
     initialAngle: 0,
-    radius: 2.35,
-    colorHex: '#F9DEC2',
-    accentHex: '#F5B57D',
+    radius: 2.2,
+    colorHex: '#F7F4EC',
+    accentHex: '#C5DEED',
     chromeRing: true,
-    coordinates: '31.23° N / 121.47° E',
-    hours: 'DAILY 14:00 — 02:00',
+    coordinates: '武侯区一环路南一段9号-1',
+    hours: 'OPEN DAILY 20:00 — 02:00',
     graphicType: 'sun',
-    itemsTitle: 'HOUSE SIGNATURES',
+    itemsTitle: 'WEEKLY ORBIT SCHEDULE',
     items: [
       {
-        title: 'Cloud Nine Whisk',
-        sub: 'Jasmine distillate, white verjus, salted cream foam, 4.5% ABV',
-        badge: 'DAY BAR'
+        title: 'TUE · MOTIVATION',
+        sub: '主題音樂之夜 — Motivation Since 2018',
+        badge: '20:00–02:00'
       },
       {
-        title: 'Chrome Horizon',
-        sub: 'Yuzu sake, cucumber mist, silver-leaf tonic, 6.0% ABV',
-        badge: 'SESSION'
+        title: 'WED · 點歌台',
+        sub: 'YOU PICK THE MUSIC — Crowd-curated vinyl & requests',
+        badge: '20:00–02:00'
       },
       {
-        title: 'Daydreamer Espresso',
-        sub: 'Cold-drip oat milk, cardamom amaro, zero-proof option',
-        badge: '0.0% / LOW'
+        title: 'THU · 壩壩電影',
+        sub: 'OPEN AIR MOVIE NIGHT — Courtyard screening & drinks',
+        badge: '20:00–02:00'
+      },
+      {
+        title: 'FRI · FRIDAY GROOVE',
+        sub: '節奏與舞動 — Weekend rhythm & dancefloor warmup',
+        badge: '20:00–02:00'
+      },
+      {
+        title: 'SAT · OPEN DECK',
+        sub: '開放式 DJ 舞台 — Plug in, spin & share the booth',
+        badge: '20:00–02:00'
+      },
+      {
+        title: 'SUN · FREE SESSION',
+        sub: '自由活動 · 歡迎合作 — Pop-ups, jams & collabs',
+        badge: '20:00–02:00'
       }
     ],
-    ctaLabel: 'Book a Daydream Table'
+    ctaLabel: 'Save Weekly Lineup'
   },
   {
-    id: 'parties',
-    name: 'PARTIES',
-    kicker: 'ORBITAL SECTOR // 01',
+    id: 'tue',
+    name: 'MOTIVATION',
+    label: 'TUE · MOTIVATION',
+    navLabel: 'TUE',
+    kicker: 'TUESDAY // 主題音樂之夜',
     isSun: false,
-    tagline: 'High-altitude vinyl sessions, rooftop skate-deck pop-ups & late-night club orbits.',
+    tagline: '主題音樂之夜 — Motivation Since 2018.',
     description:
-      'When the pale moon rises, Inward shifts gear. Expect Balearic house, leftfield breaks, and chrome-lit dancefloors curated by local selectors and touring guests.',
-    orbitRadius: 5.1,
-    orbitSpeed: 0.24,
+      'Tuesday nights set the tone for the week with a focused themed music journey—spinning deep cuts, retro grooves, and late-night Motivation classics.',
+    orbitRadius: 4.5,
+    orbitSpeed: 0.23,
     orbitTilt: 0.08,
-    initialAngle: 0.4,
-    radius: 0.52,
-    colorHex: '#457B9D',
-    accentHex: '#E63946',
+    initialAngle: 0.3,
+    radius: 0.66,
+    colorHex: '#AFCDE0',
+    accentHex: '#F7F4EC',
     chromeRing: true,
-    coordinates: 'ORBIT 01 // 128 BPM',
-    hours: 'FRI – SUN 21:00 — 02:00',
-    graphicType: 'parties',
-    itemsTitle: 'UPCOMING ORBITS',
+    coordinates: 'TUE // THEMED NIGHT',
+    hours: 'TUE 20:00 — 02:00',
+    graphicType: 'tue',
+    itemsTitle: 'TUESDAY HIGHLIGHTS',
     items: [
       {
-        title: 'Zero-G Skate Jam & Boogie',
-        sub: 'DJ Kiko + Live Visuals on the milky dome',
-        badge: 'FRI 22:00'
+        title: '主題音樂之夜 (Themed Music Set)',
+        sub: 'Rotating weekly genre spotlight from Motivation Since 2018',
+        badge: '21:00–01:00'
       },
       {
-        title: 'Space Age Disco',
-        sub: 'All-vinyl cosmic funk & low-ABV punch bowls',
-        badge: 'SAT 21:30'
-      },
-      {
-        title: 'Sunday Sunset Drift',
-        sub: 'Open-deck terrace session into deep dub',
-        badge: 'SUN 17:00'
+        title: 'Motivation Highball',
+        sub: 'House citrus & botanical tonic pour for Tuesday selectors',
+        badge: 'SPECIAL'
       }
     ],
-    ctaLabel: 'RSVP Guestlist'
+    ctaLabel: 'RSVP Tuesday Night'
   },
   {
-    id: 'healings',
-    name: 'HEALINGS',
-    kicker: 'ORBITAL SECTOR // 02',
+    id: 'wed',
+    name: '點歌台',
+    label: 'WED · 點歌台 · YOU PICK',
+    navLabel: 'WED',
+    kicker: 'WEDNESDAY // YOU PICK THE MUSIC',
     isSun: false,
-    tagline: 'Breathwork, crystal sound baths & adaptogenic tea rituals under soft sky light.',
+    tagline: '點歌台 — You Pick The Music.',
     description:
-      'Before the club wakes, our sage-toned atrium hosts restorative daytime gatherings. Unwind your nervous system with resonant frequencies, guided movement, and herbal infusions.',
-    orbitRadius: 7.4,
-    orbitSpeed: 0.16,
-    orbitTilt: -0.1,
-    initialAngle: 2.3,
-    radius: 1.15,
-    colorHex: '#A8DADC',
-    accentHex: '#F1FAEE',
+      'Midweek control belongs to the room. Drop your track requests at the bar, discover hidden favorites, and hear Chengdu’s best taste-makers trade songs.',
+    orbitRadius: 6.3,
+    orbitSpeed: 0.18,
+    orbitTilt: -0.09,
+    initialAngle: 1.45,
+    radius: 0.68,
+    colorHex: '#B6C9C0',
+    accentHex: '#F2EFE6',
     chromeRing: false,
-    coordinates: 'ORBIT 02 // 432 HZ',
-    hours: 'WED – SUN 14:00 — 18:00',
-    graphicType: 'healings',
-    itemsTitle: 'DAYTIME RITUALS',
+    coordinates: 'WED // REQUEST BOOTH',
+    hours: 'WED 20:00 — 02:00',
+    graphicType: 'wed',
+    itemsTitle: 'WEDNESDAY FLOW',
     items: [
       {
-        title: 'Milky Moon Sound Bath',
-        sub: 'Quartz bowls & ambient synth drone with Mei Lin',
-        badge: 'THU 15:30'
+        title: 'Open Request Slip',
+        sub: 'Write your track & artist on a coaster, hand it to the booth',
+        badge: 'ALL NIGHT'
       },
       {
-        title: 'Slow Stretch & Matcha',
-        sub: 'Mobility flow for skaters + ceremonial Uji whisk',
-        badge: 'SAT 14:00'
-      },
-      {
-        title: 'Breath & Tea Ceremony',
-        sub: 'Oolong tasting & guided somatic reset',
-        badge: 'SUN 15:00'
+        title: 'Midweek Chill Pour',
+        sub: 'Easy-drinking sours and low-ABV spritzes',
+        badge: '20:00–02:00'
       }
     ],
-    ctaLabel: 'Reserve Mat & Tea'
+    ctaLabel: 'Drop a Song Request'
   },
   {
-    id: 'socials',
-    name: 'SOCIALS',
-    kicker: 'ORBITAL SECTOR // 03',
+    id: 'thu',
+    name: '壩壩電影',
+    label: 'THU · 壩壩電影 · MOVIE',
+    navLabel: 'THU',
+    kicker: 'THURSDAY // OPEN AIR MOVIE NIGHT',
     isSun: false,
-    tagline: 'Creative mixers, zine swaps, analog photo walks & long-table community hangs.',
+    tagline: '壩壩電影 — Open Air Movie Night.',
     description:
-      'Inward is built for the hours in between. Pull up a chrome stool, trade film rolls, sketch on coasters, or meet fellow daydreamers over crisp session cocktails.',
-    orbitRadius: 9.8,
-    orbitSpeed: 0.11,
+      'Chengdu-style courtyard cinema under the night sky. Settle in with a cold glass for cult classics, indie reels, and post-screening soundtrack vibes.',
+    orbitRadius: 8.1,
+    orbitSpeed: 0.14,
     orbitTilt: 0.06,
-    initialAngle: 4.1,
-    radius: 0.88,
-    colorHex: '#E63946',
-    accentHex: '#F1FAEE',
+    initialAngle: 2.6,
+    radius: 0.74,
+    colorHex: '#E8E3D8',
+    accentHex: '#9EC0D4',
     chromeRing: true,
-    coordinates: 'ORBIT 03 // OPEN TABLE',
-    hours: 'TUE – THU 16:00 — 21:00',
-    graphicType: 'socials',
-    itemsTitle: 'COMMUNITY HANGS',
+    coordinates: 'THU // OPEN AIR SCREEN',
+    hours: 'THU 20:00 — 02:00',
+    graphicType: 'thu',
+    itemsTitle: 'THURSDAY SCREENING',
     items: [
       {
-        title: '35mm Film & Spritz Club',
-        sub: 'Bring a roll, swap prints, half-off session spritzes',
-        badge: 'TUE 18:00'
+        title: 'Open Air Feature',
+        sub: 'Curated cult & indie film screening in the open air',
+        badge: '20:30'
       },
       {
-        title: 'Street Zine & Sticker Exchange',
-        sub: 'Independent illustrators, risers & risograph prints',
-        badge: 'WED 19:00'
-      },
-      {
-        title: 'Founders & Freaks Mixer',
-        sub: 'No-pitch hangout for designers, DJs & skaters',
-        badge: 'THU 18:30'
+        title: 'After-Credits Sound',
+        sub: 'Warm ambient & OST cuts after the projector dims',
+        badge: '22:30–02:00'
       }
     ],
-    ctaLabel: 'Join Next Social'
+    ctaLabel: 'Reserve Courtyard Seat'
   },
   {
-    id: 'elixirs',
-    name: 'ELIXIRS',
-    kicker: 'ORBITAL SECTOR // 04',
+    id: 'fri',
+    name: 'FRIDAY GROOVE',
+    label: 'FRI · FRIDAY GROOVE',
+    navLabel: 'FRI',
+    kicker: 'FRIDAY // 節奏與舞動',
     isSun: false,
-    tagline: 'Aerated botanicals, clarified citrus & Space Age low-ABV bar lab.',
+    tagline: '節奏與舞動 — Friday Groove.',
     description:
-      'Our chrome whisk bar crafts weightless, cloud-like drinks designed to keep you clear-headed and floating—from savory tomato-gin mists to sparkling white-tea highballs.',
-    orbitRadius: 12.1,
-    orbitSpeed: 0.08,
-    orbitTilt: -0.05,
-    initialAngle: 5.5,
-    radius: 0.44,
-    colorHex: '#1D3557',
-    accentHex: '#A8DADC',
+      'Shake off the week with infectious basslines, disco, house, and percussive rhythms that lift the room from chill conversation into full motion.',
+    orbitRadius: 9.9,
+    orbitSpeed: 0.11,
+    orbitTilt: -0.07,
+    initialAngle: 3.75,
+    radius: 0.76,
+    colorHex: '#C5DEED',
+    accentHex: '#FAF8F3',
     chromeRing: false,
-    coordinates: 'ORBIT 04 // LAB BAR',
-    hours: 'DAILY 14:00 — 01:30',
-    graphicType: 'elixirs',
-    itemsTitle: 'LAB POURINGS',
+    coordinates: 'FRI // GROOVE FLOOR',
+    hours: 'FRI 20:00 — 02:00',
+    graphicType: 'fri',
+    itemsTitle: 'FRIDAY LINEUP',
     items: [
       {
-        title: 'Silver Whisk Fizz',
-        sub: 'Clarified pear, elderflower, gentle sea salt, 3.8% ABV',
-        badge: '¥78'
+        title: 'Warmup Grooves',
+        sub: 'Nu-disco, boogie & soulful house selectors',
+        badge: '20:00–22:30'
       },
       {
-        title: 'Blue Sky Milk Punch',
-        sub: 'Butterfly pea whey, white rum, bergamot, 7.5% ABV',
-        badge: '¥88'
-      },
-      {
-        title: 'Sage Orbit Tonic',
-        sub: 'Garden sage hydrosol, gentian root, sparkling water',
-        badge: '¥58 / 0%'
+        title: 'Peak Rhythm Session',
+        sub: 'High-energy club cuts till 2 AM',
+        badge: '22:30–02:00'
       }
     ],
-    ctaLabel: 'View Full Bar Menu'
+    ctaLabel: 'Join Friday Groove'
+  },
+  {
+    id: 'sat',
+    name: 'OPEN DECK',
+    label: 'SAT · OPEN DECK',
+    navLabel: 'SAT',
+    kicker: 'SATURDAY // 開放式 DJ 舞台',
+    isSun: false,
+    tagline: '開放式 DJ 舞台 — Open Deck.',
+    description:
+      'Saturday’s booth is open to local selectors, bedroom DJs, and touring friends. Bring your USB or vinyl, sign up for a slot, and share your sound.',
+    orbitRadius: 11.7,
+    orbitSpeed: 0.085,
+    orbitTilt: 0.05,
+    initialAngle: 4.85,
+    radius: 0.72,
+    colorHex: '#D8E5EC',
+    accentHex: '#F7F4EC',
+    chromeRing: true,
+    coordinates: 'SAT // OPEN BOOTH',
+    hours: 'SAT 20:00 — 02:00',
+    graphicType: 'sat',
+    itemsTitle: 'SATURDAY BOOTH',
+    items: [
+      {
+        title: 'Open Deck Sign-Up',
+        sub: '30–45 min slots on CDJs / turntables — all genres welcome',
+        badge: '20:00 SIGNUP'
+      },
+      {
+        title: 'Late Night B2B',
+        sub: 'Spontaneous back-to-back sets closing out Saturday',
+        badge: '00:00–02:00'
+      }
+    ],
+    ctaLabel: 'Book Open Deck Slot'
+  },
+  {
+    id: 'sun',
+    name: 'FREE SESSION',
+    label: 'SUN · FREE SESSION',
+    navLabel: 'SUN',
+    kicker: 'SUNDAY // 自由活動 · 歡迎合作',
+    isSun: false,
+    tagline: '自由活動 · 歡迎合作 — Free Session.',
+    description:
+      'An open canvas for Chengdu creatives: pop-up markets, live jams, art swaps, listening sessions, and collaborative nights. Reach out to co-host.',
+    orbitRadius: 13.5,
+    orbitSpeed: 0.065,
+    orbitTilt: -0.05,
+    initialAngle: 5.9,
+    radius: 0.68,
+    colorHex: '#E5DFD2',
+    accentHex: '#B6D2E3',
+    chromeRing: false,
+    coordinates: 'SUN // COLLAB LAB',
+    hours: 'SUN 20:00 — 02:00',
+    graphicType: 'sun_day',
+    itemsTitle: 'SUNDAY COLLABS',
+    items: [
+      {
+        title: '自由活動 (Open Gathering)',
+        sub: 'Pop-up booths, zine swaps & acoustic/synth jams',
+        badge: '20:00–02:00'
+      },
+      {
+        title: '歡迎合作 (Co-Host With Us)',
+        sub: 'Pitch your collective, screening, or brand takeover',
+        badge: 'OPEN CALL'
+      }
+    ],
+    ctaLabel: 'Pitch a Sunday Collab'
   }
 ];

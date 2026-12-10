@@ -33,9 +33,9 @@ export class InwardSolarScene {
     this.pointer = new THREE.Vector2(-99, -99);
     this.pointerDownPos = { x: 0, y: 0 };
 
-    // Camera tween state (pull back on portrait mobile so all orbits fit)
+    // Camera tween state (pull back on portrait mobile so all 6 orbits fit)
     const isPortrait = window.innerWidth < window.innerHeight;
-    this.defaultCamPos = new THREE.Vector3(0, isPortrait ? 11 : 8.5, isPortrait ? 26 : 19.5);
+    this.defaultCamPos = new THREE.Vector3(0, isPortrait ? 12.5 : 9.5, isPortrait ? 29 : 21.5);
     this.defaultTarget = new THREE.Vector3(0, 0, 0);
     this.tweenTargetPos = null;
     this.tweenLookAt = null;

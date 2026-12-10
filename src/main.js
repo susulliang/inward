@@ -11,6 +11,7 @@ function bootstrap() {
   const drawerContentEl = document.getElementById('drawer-content');
   const drawerCloseBtn = document.getElementById('drawer-close-btn');
   const brandHomeBtn = document.getElementById('brand-home-btn');
+  const topRightBadge = document.getElementById('top-right-badge');
   const loadingVeil = document.getElementById('loading-veil');
 
   let scene = null;
@@ -57,6 +58,10 @@ function bootstrap() {
         selectSection('inward');
       }
     });
+
+    if (topRightBadge) {
+      topRightBadge.addEventListener('click', () => selectSection('tue'));
+    }
   } catch (err) {
     console.error('Failed to initialize Inward scene:', err);
   } finally {

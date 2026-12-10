@@ -153,6 +153,34 @@ body {
   margin-top: 2px;
 }
 
+.top-right-badge {
+  pointer-events: auto;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  overflow: hidden;
+  padding: 0;
+  border: 2.5px solid var(--glass-border);
+  background: var(--milk-pure);
+  box-shadow: var(--shadow-pill);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.35s var(--transition-smooth), box-shadow 0.25s ease;
+}
+
+.top-right-badge:hover {
+  transform: scale(1.06) rotate(4deg);
+  box-shadow: 0 12px 30px rgba(18, 35, 48, 0.34);
+}
+
+.top-right-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
+}
+
 .hud-meta {
   pointer-events: auto;
   display: flex;
@@ -659,6 +687,12 @@ body {
   .brand-subtitle {
     font-size: 0.54rem;
     letter-spacing: 0.1em;
+  }
+
+  .top-right-badge {
+    width: 50px;
+    height: 50px;
+    border-width: 2px;
   }
 
   .orbit-label {
