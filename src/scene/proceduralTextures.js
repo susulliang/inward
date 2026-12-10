@@ -66,7 +66,7 @@ export function createMilkyMoonTexture() {
  * Generates a soft radial glow sprite texture for daytime halos.
  */
 export function createSoftGlowTexture(innerHex = '#faf8f3', midHex = '#cfe2ee') {
-  const size = 256;
+  const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -81,7 +81,9 @@ export function createSoftGlowTexture(innerHex = '#faf8f3', midHex = '#cfe2ee') 
     size / 2
   );
   grad.addColorStop(0, innerHex);
-  grad.addColorStop(0.35, midHex);
+  grad.addColorStop(0.22, innerHex);
+  grad.addColorStop(0.5, midHex);
+  grad.addColorStop(0.75, 'rgba(255, 255, 255, 0.12)');
   grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
 
   ctx.fillStyle = grad;

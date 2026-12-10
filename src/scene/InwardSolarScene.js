@@ -63,12 +63,12 @@ export class InwardSolarScene {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
+    this.renderer.toneMappingExposure = 1.16;
   }
 
   _initScene() {
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(0x416680, 0.022);
+    this.scene.fog = new THREE.FogExp2(0x0e1e2c, 0.02);
 
     this.camera = new THREE.PerspectiveCamera(
       44,
@@ -86,14 +86,14 @@ export class InwardSolarScene {
   }
 
   _initLights() {
-    const hemiLight = new THREE.HemisphereLight(0xfcfaf4, 0x8db2c9, 1.65);
+    const hemiLight = new THREE.HemisphereLight(0xfdf7ec, 0x2c465c, 1.3);
     this.scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfffdf8, 1.55);
+    const keyLight = new THREE.DirectionalLight(0xfffdf8, 1.8);
     keyLight.position.set(12, 18, 14);
     this.scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xbbe0f4, 0.95);
+    const rimLight = new THREE.DirectionalLight(0x9cc8e6, 0.85);
     rimLight.position.set(-14, -6, -12);
     this.scene.add(rimLight);
   }
@@ -121,9 +121,9 @@ export class InwardSolarScene {
     for (let i = 0; i < 24; i++) {
       const mat = new THREE.SpriteMaterial({
         map: mistTex,
-        color: i % 2 === 0 ? 0xd9eaf4 : 0xa3c4da,
+        color: i % 2 === 0 ? 0xbcd6e6 : 0x8fb2c9,
         transparent: true,
-        opacity: 0.16 + Math.random() * 0.14,
+        opacity: 0.08 + Math.random() * 0.09,
         depthWrite: false
       });
       const sprite = new THREE.Sprite(mat);
@@ -151,9 +151,16 @@ export class InwardSolarScene {
     const count = 220;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 44;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 26;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 34;
+      // Keep motes out of the Sun's halo region so the glow stays clean
+      let x, y, z;
+      do {
+        x = (Math.random() - 0.5) * 46;
+        y = (Math.random() - 0.5) * 26;
+        z = (Math.random() - 0.5) * 36;
+      } while (Math.hypot(x, z) < 10.5);
+      positions[i * 3] = x;
+      positions[i * 3 + 1] = y;
+      positions[i * 3 + 2] = z;
     }
 
     const geo = new THREE.BufferGeometry();
@@ -161,9 +168,9 @@ export class InwardSolarScene {
 
     const mat = new THREE.PointsMaterial({
       color: 0xfaf8f3,
-      size: 0.14,
+      size: 0.12,
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.42,
       depthWrite: false
     });
 
@@ -217,18 +224,20 @@ export class InwardSolarScene {
 
         const sunMat = new THREE.MeshPhysicalMaterial({
           color: new THREE.Color(body.colorHex),
-          emissive: new THREE.Color('#ff9d52'),
-          emissiveIntensity: 1.35,
+          emissive: new THREE.Color('#ff8a3d'),
+          emissiveIntensity: 2.6,
           roughness: 0.16,
           metalness: 0.05,
           clearcoat: 0.85,
           clearcoatRoughness: 0.15,
-          iridescence: 0.45,
-          iridescenceIOR: 1.35
+          iridescence: 0.3,
+          iridescenceIOR: 1.35,
+          fog: false
         });
         mesh = new THREE.Mesh(sunGeo, sunMat);
 
-        const sunLight = new THREE.PointLight(0xffbe86, 2.4, 30, 1.3);
+        // distance = 0 → no falloff: the Sun lights the scene equally at any view distance
+        const sunLight = new THREE.PointLight(0xffbe86, 2.8, 0, 1.0);
         bodyGroup.add(sunLight);
       } else {
         // Subdivided icosahedron so every planet morphs organically like the Sun
@@ -237,12 +246,12 @@ export class InwardSolarScene {
 
         const planetMat = new THREE.MeshPhysicalMaterial({
           map: createPlanetSurfaceTexture(body.colorHex, body.accentHex),
-          emissive: new THREE.Color(body.colorHex),
-          emissiveIntensity: 0.24,
-          roughness: 0.25,
-          metalness: 0.1,
-          clearcoat: 0.72,
-          clearcoatRoughness: 0.16
+          emissive: new THREE.Color(body.accentHex),
+          emissiveIntensity: 0.85,
+          roughness: 0.22,
+          metalness: 0.12,
+          clearcoat: 0.75,
+          clearcoatRoughness: 0.14
         });
         mesh = new THREE.Mesh(planetGeo, planetMat);
       }
@@ -269,11 +278,12 @@ export class InwardSolarScene {
       const activeGlowTex = body.isSun ? sunGlowTex : glowTex;
       const innerGlowMat = new THREE.SpriteMaterial({
         map: activeGlowTex,
-        color: new THREE.Color(body.isSun ? '#ffdcb8' : body.accentHex),
+        color: new THREE.Color(body.isSun ? '#ffe3bd' : body.accentHex),
         transparent: true,
-        opacity: body.isSun ? 0.95 : 0.72,
+        opacity: body.isSun ? 1.0 : 0.85,
         blending: THREE.AdditiveBlending,
-        depthWrite: false
+        depthWrite: false,
+        fog: false
       });
       const halo = new THREE.Sprite(innerGlowMat);
       const haloScale = body.radius * (body.isSun ? 4.8 : 3.6);
@@ -282,11 +292,12 @@ export class InwardSolarScene {
 
       const outerCoronaMat = new THREE.SpriteMaterial({
         map: activeGlowTex,
-        color: new THREE.Color(body.isSun ? '#ffa866' : body.colorHex),
+        color: new THREE.Color(body.isSun ? '#ff9a55' : body.colorHex),
         transparent: true,
-        opacity: body.isSun ? 0.58 : 0.34,
+        opacity: body.isSun ? 0.72 : 0.45,
         blending: THREE.AdditiveBlending,
-        depthWrite: false
+        depthWrite: false,
+        fog: false
       });
       const outerCorona = new THREE.Sprite(outerCoronaMat);
       const coronaScale = body.radius * (body.isSun ? 7.8 : 5.6);
@@ -303,8 +314,8 @@ export class InwardSolarScene {
         haloBaseScale: haloScale,
         coronaBaseScale: coronaScale,
         basePositions,
-        morphAmp: body.isSun ? 0.085 : 0.068 + (index % 3) * 0.014,
-        morphSpeed: body.isSun ? 1.0 : 0.85 + index * 0.16,
+        morphAmp: body.isSun ? 0.1 : 0.075 + (index % 3) * 0.016,
+        morphSpeed: body.isSun ? 1.55 : 1.25 + index * 0.24,
         morphPhase: index * 1.45,
         angle: body.initialAngle || 0
       });
@@ -493,9 +504,9 @@ export class InwardSolarScene {
       // Gentle axial spin
       mesh.rotation.y += delta * (data.isSun ? 0.14 : 0.35);
 
-      // Subtle breathing pulse on the Sun's self-illuminating glow
+      // Sharper breathing pulse on the Sun's self-illuminating glow
       if (data.isSun && halo && outerCorona) {
-        const pulse = 1 + Math.sin(totalTime * 1.6) * 0.06;
+        const pulse = 1 + Math.sin(totalTime * 2.3) * 0.07;
         halo.scale.set(haloBaseScale * pulse, haloBaseScale * pulse, 1);
         outerCorona.scale.set(coronaBaseScale * pulse, coronaBaseScale * pulse, 1);
       }
@@ -503,10 +514,10 @@ export class InwardSolarScene {
       // Subtle hover/select scale
       const isHighlighted =
         this.hoveredId === data.id || this.selectedId === data.id;
-      const targetScale = isHighlighted ? 1.14 : 1.0;
+      const targetScale = isHighlighted ? 1.16 : 1.0;
       bodyGroup.scale.lerp(
         new THREE.Vector3(targetScale, targetScale, targetScale),
-        0.1
+        0.18
       );
     }
 
