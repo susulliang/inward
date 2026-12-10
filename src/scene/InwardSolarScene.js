@@ -212,11 +212,12 @@ export class InwardSolarScene {
         const planetMat = new THREE.MeshPhysicalMaterial({
           map: createPlanetSurfaceTexture(body.colorHex, body.accentHex),
           emissive: new THREE.Color(body.accentHex),
-          emissiveIntensity: 1.1,
+          emissiveIntensity: 0.55,
           roughness: 0.22,
           metalness: 0.12,
           clearcoat: 0.75,
-          clearcoatRoughness: 0.14
+          clearcoatRoughness: 0.14,
+          fog: false
         });
         mesh = new THREE.Mesh(planetGeo, planetMat);
       }
@@ -245,7 +246,7 @@ export class InwardSolarScene {
         map: activeGlowTex,
         color: new THREE.Color(body.isSun ? '#ffe3bd' : body.accentHex),
         transparent: true,
-        opacity: body.isSun ? 1.0 : 0.85,
+        opacity: body.isSun ? 1.0 : 0.6,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         fog: false
@@ -259,7 +260,7 @@ export class InwardSolarScene {
         map: activeGlowTex,
         color: new THREE.Color(body.isSun ? '#ff9a55' : body.colorHex),
         transparent: true,
-        opacity: body.isSun ? 0.72 : 0.45,
+        opacity: body.isSun ? 0.72 : 0.32,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         fog: false
