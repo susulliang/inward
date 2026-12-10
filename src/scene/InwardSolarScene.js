@@ -212,7 +212,7 @@ export class InwardSolarScene {
         const planetMat = new THREE.MeshPhysicalMaterial({
           map: createPlanetSurfaceTexture(body.colorHex, body.accentHex),
           emissive: new THREE.Color(body.accentHex),
-          emissiveIntensity: 0.85,
+          emissiveIntensity: 1.1,
           roughness: 0.22,
           metalness: 0.12,
           clearcoat: 0.75,
