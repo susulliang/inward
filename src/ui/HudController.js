@@ -19,10 +19,12 @@ export class HudController {
       btn.type = 'button';
       btn.className = `orbit-label ${body.isSun ? 'is-sun' : ''}`;
       btn.dataset.id = body.id;
-      btn.innerHTML = `
-        <span class="orbit-label-dot" style="background:${body.colorHex};"></span>
-        <span class="orbit-label-text">${body.label || body.name}</span>
-      `;
+      btn.innerHTML = body.isSun
+        ? `<img src="./src/assets/inward-logo.png" alt="${body.name}" class="sun-label-logo" />`
+        : `
+          <span class="orbit-label-dot" style="background:${body.colorHex};"></span>
+          <span class="orbit-label-text">${body.label || body.name}</span>
+        `;
       btn.addEventListener('click', () => this.onSelect(body.id));
 
       this.labelsContainer.appendChild(btn);
