@@ -6,7 +6,6 @@ import { HudController } from './ui/HudController.js';
 function bootstrap() {
   const canvas = document.getElementById('inward-canvas');
   const labelsContainer = document.getElementById('orbit-labels');
-  const orbitBarContainer = document.getElementById('hud-orbit-bar');
   const drawerEl = document.getElementById('section-drawer');
   const drawerContentEl = document.getElementById('drawer-content');
   const drawerCloseBtn = document.getElementById('drawer-close-btn');
@@ -42,7 +41,6 @@ function bootstrap() {
     hud = new HudController({
       bodies: CELESTIAL_BODIES,
       labelsContainer,
-      orbitBarContainer,
       onSelect: selectSection
     });
 

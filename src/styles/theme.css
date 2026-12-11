@@ -115,8 +115,7 @@ body {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  gap: 14px;
-  padding: 12px 20px 12px 16px;
+  padding: 10px 18px;
   background: var(--glass-milk);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -132,25 +131,11 @@ body {
   background: var(--glass-milk-strong);
 }
 
-.brand-emblem {
-  width: 48px;
-  height: 24px;
-  color: var(--ink-primary);
-  flex-shrink: 0;
-}
-
-.brand-text h1 {
-  font-size: clamp(1.55rem, 2.3vw, 2.15rem);
-  color: var(--ink-primary);
-  transform: rotate(-1.5deg);
-}
-
-.brand-subtitle {
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  letter-spacing: 0.14em;
-  color: var(--ink-secondary);
-  margin-top: 2px;
+.brand-logo-img {
+  height: 36px;
+  width: auto;
+  display: block;
+  object-fit: contain;
 }
 
 .top-right-badge {
@@ -324,7 +309,7 @@ body {
 #sky-caption {
   position: fixed;
   left: 28px;
-  bottom: 92px;
+  bottom: 26px;
   z-index: 15;
   pointer-events: none;
   max-width: 340px;
@@ -672,22 +657,11 @@ body {
   }
 
   .brand-lockup {
-    padding: 8px 14px 8px 12px;
-    gap: 10px;
+    padding: 7px 14px;
   }
 
-  .brand-emblem {
-    width: 36px;
-    height: 18px;
-  }
-
-  .brand-text h1 {
-    font-size: 1.35rem;
-  }
-
-  .brand-subtitle {
-    font-size: 0.54rem;
-    letter-spacing: 0.1em;
+  .brand-logo-img {
+    height: 26px;
   }
 
   .top-right-badge {
@@ -744,9 +718,9 @@ body {
     top: auto;
     right: 10px;
     left: 10px;
-    bottom: calc(66px + env(safe-area-inset-bottom));
+    bottom: max(12px, env(safe-area-inset-bottom));
     width: auto;
-    height: min(58vh, 440px);
+    height: min(62vh, 460px);
   }
 
   .drawer-inner {

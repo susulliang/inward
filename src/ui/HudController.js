@@ -1,19 +1,16 @@
 /**
- * Manages the 3D-projected floating orbit labels and bottom quick-nav pill bar.
+ * Manages the 3D-projected floating orbit labels.
  */
 export class HudController {
-  constructor({ bodies, labelsContainer, orbitBarContainer, onSelect }) {
+  constructor({ bodies, labelsContainer, onSelect }) {
     this.bodies = bodies;
     this.labelsContainer = labelsContainer;
-    this.orbitBarContainer = orbitBarContainer;
     this.onSelect = onSelect;
 
     this.labelElements = new Map();
-    this.navButtons = new Map();
     this.activeId = null;
 
     this._buildFloatingLabels();
-    this._buildOrbitBar();
   }
 
   _buildFloatingLabels() {
@@ -33,32 +30,11 @@ export class HudController {
     });
   }
 
-  _buildOrbitBar() {
-    this.bodies.forEach((body) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'orbit-nav-btn';
-      btn.dataset.id = body.id;
-      btn.innerHTML = `
-        <span class="orbit-nav-swatch" style="background:${body.colorHex};"></span>
-        <span>${body.navLabel || body.name}</span>
-      `;
-      btn.addEventListener('click', () => this.onSelect(body.id));
-
-      this.orbitBarContainer.appendChild(btn);
-      this.navButtons.set(body.id, btn);
-    });
-  }
-
   setActive(id) {
     this.activeId = id;
 
     this.labelElements.forEach((el, key) => {
       el.classList.toggle('is-selected', key === id);
-    });
-
-    this.navButtons.forEach((el, key) => {
-      el.classList.toggle('is-active', key === id);
     });
   }
 
